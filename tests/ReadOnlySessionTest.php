@@ -51,10 +51,12 @@ it('knows the signed-in user', function () {
     $this->visit('POST', 'beacon', $id, ['HTTP_X_CSRF_TOKEN' => sessionData($id)['_token']])->assertContent('|1');
 });
 
-it('sends no session cookie', function () {
+it('sends no session or CSRF cookie', function () {
     $id = sessionIdFrom($this->visit('POST', 'start'));
 
-    $this->visit('GET', 'beacon', $id)->assertOk()->assertCookieMissing(config('session.cookie'));
+    $this->visit('GET', 'beacon', $id)->assertOk()
+        ->assertCookieMissing(config('session.cookie'))
+        ->assertCookieMissing('XSRF-TOKEN');
 });
 
 it('does not create a session for a new visitor', function () {

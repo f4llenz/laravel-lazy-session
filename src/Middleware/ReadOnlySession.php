@@ -31,9 +31,14 @@ class ReadOnlySession
             protected function saveSession($request): void {}
 
             /**
-             * A late response must not replace the cookie of a session that was regenerated meanwhile.
+             * A late response must not replace the cookies of a session that was regenerated meanwhile.
              */
-            protected function addCookieToResponse(Response $response, Session $session): void {}
+            protected function addCookieToResponse(Response $response, Session $session): void
+            {
+                $config = $this->manager->getSessionConfig();
+
+                $response->headers->removeCookie('XSRF-TOKEN', $config['path'], $config['domain']);
+            }
         };
 
         return $startSession->handle($request, $next);

@@ -15,6 +15,7 @@ beforeEach(function () {
         Route::post('flash', fn () => session()->flash('status', 'saved'))->withoutMiddleware(csrfMiddleware());
         Route::post('status', fn () => session('status', 'none'))->withoutMiddleware(csrfMiddleware());
         Route::post('login', fn () => tap('in', fn () => auth()->login(createUser())))->withoutMiddleware(csrfMiddleware());
+        Route::post('remember', fn () => tap('in', fn () => auth()->login(createUser(), remember: true)))->withoutMiddleware(csrfMiddleware());
         Route::post('user', fn () => (string) auth()->id())->withoutMiddleware(csrfMiddleware());
         Route::post('logout', function () {
             auth()->logout();
@@ -121,6 +122,19 @@ it('logs in and out', function () {
         ->and(sessionRow($after)->user_id)->toBeNull();
 
     $this->visit('POST', 'user', $user)->assertContent('');
+});
+
+it('keeps the guest data when saving the session signs in a remembered user', function () {
+    $response = $this->visit('POST', 'remember');
+    $recaller = auth()->guard()->getRecallerName();
+    $cookies = [$recaller => $response->getCookie($recaller)->getValue()];
+    $id = newSession();
+    $this->visit('POST', 'put/draft', $id);
+
+    $response = $this->visit('POST', 'poll', $id, cookies: $cookies);
+
+    expect(sessionIdFrom($response))->toBe($id)
+        ->and(sessionData($id)['value'])->toBe('draft');
 });
 
 it('stores the data under a regenerated ID', function (int $destroy) {

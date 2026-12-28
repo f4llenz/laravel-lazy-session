@@ -1,7 +1,9 @@
 <?php
 
+use Illuminate\Database\Events\StatementPrepared;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 
 it('does not write an unchanged session before the touch interval has passed', function () {
@@ -182,4 +184,13 @@ it('garbage collects by last_activity', function () {
     expect(lazyHandler()->gc(7200))->toBe(1)
         ->and(sessionRow($expired))->toBeNull()
         ->and(sessionRow($active))->not->toBeNull();
+});
+
+it('reads a session when the connection returns rows as arrays', function () {
+    $id = storeSession('data');
+    Event::listen(StatementPrepared::class, fn ($event) => $event->statement->setFetchMode(PDO::FETCH_ASSOC));
+    $handler = lazyHandler();
+
+    expect($handler->read($id))->toBe('data')
+        ->and(sessionStatements(fn () => $handler->write($id, 'data')))->toBe([]);
 });

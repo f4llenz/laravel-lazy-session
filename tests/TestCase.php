@@ -45,7 +45,7 @@ class TestCase extends Orchestra
     /**
      * Send a request as a separate PHP process would: with a new session store and a new guard.
      */
-    public function visit(string $method, string $uri, ?string $sessionId = null, array $server = []): TestResponse
+    public function visit(string $method, string $uri, ?string $sessionId = null, array $server = [], array $cookies = []): TestResponse
     {
         foreach (['session', 'session.store', StartSession::class, 'auth', 'auth.driver', 'redirect'] as $abstract) {
             $this->app->forgetInstance($abstract);
@@ -53,7 +53,7 @@ class TestCase extends Orchestra
 
         Facade::clearResolvedInstances();
 
-        $this->defaultCookies = $sessionId === null ? [] : [config('session.cookie') => $sessionId];
+        $this->defaultCookies = $sessionId === null ? $cookies : [config('session.cookie') => $sessionId, ...$cookies];
 
         return $this->call($method, $uri, cookies: $this->prepareCookiesForRequest(), server: $server);
     }

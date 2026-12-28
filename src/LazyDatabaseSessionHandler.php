@@ -65,6 +65,9 @@ class LazyDatabaseSessionHandler extends DatabaseSessionHandler
         $this->storedId = $sessionId;
         $this->stored = null;
 
+        // The connection can be set to return rows as arrays.
+        $session = (object) $session;
+
         if (! isset($session->payload) || $this->expired($session)) {
             return '';
         }
@@ -79,12 +82,14 @@ class LazyDatabaseSessionHandler extends DatabaseSessionHandler
      */
     public function write($sessionId, $data): bool
     {
+        // This can sign in a remembered user, which deletes the row, so it must run before the checks below.
+        $values = $this->getDefaultPayload($data);
+
         if (! $this->exists && ($sessionId !== $this->storedId || $this->stored !== null)) {
             $this->read($sessionId);
         }
 
         $stored = $sessionId === $this->storedId ? $this->stored : null;
-        $values = $this->getDefaultPayload($data);
 
         if ($stored !== null && $this->isSameData($data, base64_decode($stored['payload']))) {
             $values = $this->changedColumns($values, $stored);
