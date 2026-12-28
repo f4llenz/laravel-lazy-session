@@ -1,0 +1,70 @@
+{
+    "name": "f4llenz/laravel-lazy-session",
+    "description": "A database session driver for Laravel that does not write unchanged sessions",
+    "keywords": [
+        "laravel",
+        "session",
+        "database",
+        "session-driver",
+        "laravel-lazy-session"
+    ],
+    "homepage": "https://github.com/f4llenz/laravel-lazy-session",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "F4llen",
+            "email": "76191805+f4llenz@users.noreply.github.com",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "laravel/framework": "^12.0||^13.0"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.14",
+        "nunomaduro/collision": "^8.8",
+        "larastan/larastan": "^3.0",
+        "orchestra/testbench": "^10.0||^11.0",
+        "pestphp/pest": "^3.8||^4.0",
+        "pestphp/pest-plugin-arch": "^3.0||^4.0",
+        "pestphp/pest-plugin-laravel": "^3.1||^4.0",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "F4llen\\LazySession\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "F4llen\\LazySession\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": "@composer run prepare",
+        "prepare": "@php vendor/bin/testbench package:discover --ansi",
+        "analyse": "vendor/bin/phpstan analyse",
+        "test": "vendor/bin/pest",
+        "test-coverage": "vendor/bin/pest --coverage",
+        "format": "vendor/bin/pint"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "phpstan/extension-installer": true
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "F4llen\\LazySession\\LazySessionServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
